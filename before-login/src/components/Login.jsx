@@ -10,17 +10,12 @@ export default function Login() {
     password: "",
   });
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
 
     try {
       const res = await fetch("http://localhost:5000/api/auth/login", {
@@ -31,66 +26,44 @@ export default function Login() {
 
       const data = await res.json();
 
-      if (!res.ok) {
-        setError(data.message || "Login failed");
-        setLoading(false);
-        return;
-      }
+      if (!res.ok) return alert(data.msg);
 
-      // Store auth info
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("role", data.user.role);
+      if (data.token) localStorage.setItem("token", data.token);
 
-      navigate("/"); // later you can route based on role
+      alert("Login Successful!");
+      navigate("/");
     } catch (err) {
       console.error(err);
-      setError("Server error. Please try again.");
-    } finally {
-      setLoading(false);
+      alert("Login failed — check server");
     }
   };
 
   return (
-    <div className="tm-auth-wrapper">
-      <div className="tm-auth-card">
-        {/* Header */}
-        <div className="tm-auth-header">
-          <h2>Telemedicine Portal</h2>
-          <p>Login to continue your journey</p>
-        </div>
+    <div className="tm-login-page">
+      <div className="tm-login-card">
+        <h2 className="tm-login-title">Welcome Back</h2>
+        <p className="tm-login-subtitle">
+          Login to continue your TeleMed journey
+        </p>
 
-        {/* Step Indicator */}
-        <div className="tm-auth-steps">
-          <div className="step active">
-            <span>1</span>
-            <p>Login</p>
-          </div>
-          <div className="line" />
-          <div className="step">
-            <span>2</span>
-            <p>Dashboard</p>
-          </div>
-        </div>
-
-        {/* Form */}
-        <form className="tm-auth-form" onSubmit={handleSubmit}>
-          {error && <div className="tm-error">{error}</div>}
-
-          <div className="tm-form-group">
-            <label>Email Address</label>
+        <form className="tm-login-form" onSubmit={handleSubmit}>
+          <div className="tm-login-field">
+            <label className="tm-login-label">Email</label>
             <input
+              className="tm-login-input"
               type="email"
               name="email"
-              placeholder="your.email@example.com"
+              placeholder="Enter your email"
               value={form.email}
               onChange={handleChange}
               required
             />
           </div>
 
-          <div className="tm-form-group">
-            <label>Password</label>
+          <div className="tm-login-field">
+            <label className="tm-login-label">Password</label>
             <input
+              className="tm-login-input"
               type="password"
               name="password"
               placeholder="Enter your password"
@@ -100,14 +73,14 @@ export default function Login() {
             />
           </div>
 
-          <button className="tm-primary-btn" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
+          <button className="tm-login-btn" type="submit">
+            Login
           </button>
         </form>
 
-        <div className="tm-auth-footer">
+        <div className="tm-login-switch">
           Don’t have an account?{" "}
-          <span onClick={() => navigate("/signup")}>Sign Up</span>
+          <button onClick={() => navigate("/signup")}>Sign Up</button>
         </div>
       </div>
     </div>
